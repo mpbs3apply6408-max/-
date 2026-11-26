@@ -1,0 +1,6 @@
+{
+  "name": "পিবিএস সমবায় সমিতি",
+  "description": "পিবিএস সমবায় সমিতি ব্যবস্থাপনা — সদস্য, আমানতকারী, জমা/খরচ, ঋণ ও কিস্তি অ্যাপ",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

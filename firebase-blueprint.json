@@ -1,0 +1,226 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated society operator profile, active UI role mode, and cooperative settings.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID owning this society workspace."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Operator display name."
+        },
+        "email": {
+          "type": "string",
+          "description": "Google account email."
+        },
+        "societyName": {
+          "type": "string",
+          "description": "Cooperative society title."
+        },
+        "activeRole": {
+          "type": "string",
+          "enum": ["Admin", "Collector"],
+          "description": "Active operational role in UI."
+        },
+        "societyAddress": {
+          "type": "string",
+          "description": "Cooperative office address."
+        },
+        "societyPhone": {
+          "type": "string",
+          "description": "Cooperative contact phone number."
+        },
+        "defaultLoanProfitPercent": {
+          "type": "number",
+          "description": "Default profit percentage applied when issuing new loans."
+        },
+        "activeOperatorId": {
+          "type": "string",
+          "description": "ID of currently selected staff operator (empty for primary account owner)."
+        },
+        "activeOperatorName": {
+          "type": "string",
+          "description": "Display name of currently active operator."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "displayName", "societyName", "activeRole", "createdAt", "updatedAt"]
+    },
+    "StaffUser": {
+      "title": "StaffUser",
+      "description": "Authorized cooperative operator or field collector added by the admin.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "fullName": { "type": "string" },
+        "identifier": { "type": "string" },
+        "phone": { "type": "string" },
+        "designation": { "type": "string" },
+        "role": {
+          "type": "string",
+          "enum": ["Admin", "Collector"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["সক্রিয়", "নিষ্ক্রিয়"]
+        },
+        "notes": { "type": "string" },
+        "createdByName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "fullName", "identifier", "phone", "designation", "role", "status", "notes", "createdByName", "createdAt", "updatedAt"]
+    },
+    "Member": {
+      "title": "Member",
+      "description": "Borrower member (সদস্য - ঋণগ্রহীতা) who takes loans and pays installments; admission fee adds to deposits.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "phone": { "type": "string" },
+        "joinDate": { "type": "string" },
+        "address": { "type": "string" },
+        "admissionFee": { "type": "number" },
+        "status": {
+          "type": "string",
+          "enum": ["সক্রিয়", "নিষ্ক্রিয়"]
+        },
+        "createdByName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "phone", "joinDate", "address", "admissionFee", "status", "createdByName", "createdAt", "updatedAt"]
+    },
+    "Depositor": {
+      "title": "Depositor",
+      "description": "Depositor and director (আমানতকারী - পরিচালক) who contributes deposits and manages society operations.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "managementRole": { "type": "string" },
+        "phone": { "type": "string" },
+        "startDate": { "type": "string" },
+        "address": { "type": "string" },
+        "initialDeposit": { "type": "number" },
+        "status": {
+          "type": "string",
+          "enum": ["সক্রিয়", "নিষ্ক্রিয়"]
+        },
+        "createdByName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "managementRole", "phone", "startDate", "address", "initialDeposit", "status", "createdByName", "createdAt", "updatedAt"]
+    },
+    "SocietyTransaction": {
+      "title": "SocietyTransaction",
+      "description": "Deposit or expense entry (জমা ও খরচ) with 8 expense categories.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "personId": { "type": "string" },
+        "personName": { "type": "string" },
+        "personKind": {
+          "type": "string",
+          "enum": ["Depositor", "Member"]
+        },
+        "type": {
+          "type": "string",
+          "enum": ["জমা", "খরচ"]
+        },
+        "expenseCategory": { "type": "string" },
+        "date": { "type": "string" },
+        "amount": { "type": "number" },
+        "note": { "type": "string" },
+        "initialDepositEntry": { "type": "boolean" },
+        "createdByName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "personId", "personName", "personKind", "type", "expenseCategory", "date", "amount", "note", "initialDepositEntry", "createdByName", "createdAt", "updatedAt"]
+    },
+    "Loan": {
+      "title": "Loan",
+      "description": "Loan issued to a borrower member (সদস্যকে ঋণ প্রদান).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "personId": { "type": "string" },
+        "personName": { "type": "string" },
+        "issueDate": { "type": "string" },
+        "principal": { "type": "number" },
+        "totalPayable": { "type": "number" },
+        "status": {
+          "type": "string",
+          "enum": ["Ongoing", "Paid"]
+        },
+        "createdByName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "personId", "personName", "issueDate", "principal", "totalPayable", "status", "createdByName", "createdAt", "updatedAt"]
+    },
+    "Installment": {
+      "title": "Installment",
+      "description": "Installment payment collected against a member loan (কিস্তি আদায়).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "loanId": { "type": "string" },
+        "personId": { "type": "string" },
+        "personName": { "type": "string" },
+        "date": { "type": "string" },
+        "amount": { "type": "number" },
+        "createdByName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "loanId", "personId", "personName", "date", "amount", "createdByName", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Operator profile and society settings for the authenticated user."
+    },
+    "/users/{userId}/staffUsers/{staffId}": {
+      "schema": { "$ref": "#/entities/StaffUser" },
+      "description": "Staff operators and collectors managed under the society workspace."
+    },
+    "/users/{userId}/members/{memberId}": {
+      "schema": { "$ref": "#/entities/Member" },
+      "description": "Borrower members belonging to the user's cooperative ledger."
+    },
+    "/users/{userId}/depositors/{depositorId}": {
+      "schema": { "$ref": "#/entities/Depositor" },
+      "description": "Depositors and directors belonging to the user's cooperative ledger."
+    },
+    "/users/{userId}/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/SocietyTransaction" },
+      "description": "Deposits and expenses recorded in the user's cooperative ledger."
+    },
+    "/users/{userId}/loans/{loanId}": {
+      "schema": { "$ref": "#/entities/Loan" },
+      "description": "Loans issued to borrower members."
+    },
+    "/users/{userId}/installments/{installmentId}": {
+      "schema": { "$ref": "#/entities/Installment" },
+      "description": "Installments collected for active loans."
+    }
+  }
+}

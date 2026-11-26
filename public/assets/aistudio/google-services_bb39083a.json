@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "209775328425",
+    "project_id": "somiti-pbs",
+    "storage_bucket": "somiti-pbs.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:209775328425:android:863a273ff2eafee3f5bdb8",
+        "android_client_info": {
+          "package_name": "somiti.pbs.com"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBUX6FCYAIheWZPkUlt8-RtY9mvkSdQ2xc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,270 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100 &&
+             data.societyName is string && data.societyName.size() >= 1 && data.societyName.size() <= 120 &&
+             data.activeRole is string && data.activeRole in ['Admin', 'Collector'] &&
+             (!('email' in data) || data.email == null || (data.email is string && data.email.size() <= 160)) &&
+             (!('societyAddress' in data) || (data.societyAddress is string && data.societyAddress.size() <= 250)) &&
+             (!('societyPhone' in data) || (data.societyPhone is string && data.societyPhone.size() <= 30)) &&
+             (!('defaultLoanProfitPercent' in data) || (data.defaultLoanProfitPercent is number && data.defaultLoanProfitPercent >= 0 && data.defaultLoanProfitPercent <= 100)) &&
+             (!('activeOperatorId' in data) || (data.activeOperatorId is string && data.activeOperatorId.size() <= 128)) &&
+             (!('activeOperatorName' in data) || (data.activeOperatorName is string && data.activeOperatorName.size() <= 100)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidStaffUser(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 100 &&
+             data.identifier is string && data.identifier.size() >= 1 && data.identifier.size() <= 120 &&
+             data.phone is string && data.phone.size() <= 30 &&
+             data.designation is string && data.designation.size() <= 100 &&
+             data.role is string && data.role in ['Admin', 'Collector'] &&
+             data.status is string && data.status in ['সক্রিয়', 'নিষ্ক্রিয়'] &&
+             data.notes is string && data.notes.size() <= 250 &&
+             data.createdByName is string && data.createdByName.size() <= 100 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidMember(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+             data.phone is string && data.phone.size() >= 1 && data.phone.size() <= 30 &&
+             data.joinDate is string && data.joinDate.size() >= 1 && data.joinDate.size() <= 20 &&
+             data.address is string && data.address.size() >= 1 && data.address.size() <= 250 &&
+             data.admissionFee is number && data.admissionFee >= 0 &&
+             data.status is string && data.status in ['সক্রিয়', 'নিষ্ক্রিয়'] &&
+             data.createdByName is string && data.createdByName.size() <= 100 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidDepositor(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+             data.managementRole is string && data.managementRole.size() >= 1 && data.managementRole.size() <= 100 &&
+             data.phone is string && data.phone.size() >= 1 && data.phone.size() <= 30 &&
+             data.startDate is string && data.startDate.size() >= 1 && data.startDate.size() <= 20 &&
+             data.address is string && data.address.size() >= 1 && data.address.size() <= 250 &&
+             data.initialDeposit is number && data.initialDeposit >= 0 &&
+             data.status is string && data.status in ['সক্রিয়', 'নিষ্ক্রিয়'] &&
+             data.createdByName is string && data.createdByName.size() <= 100 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidTransaction(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             isValidId(data.personId) &&
+             data.personName is string && data.personName.size() >= 1 && data.personName.size() <= 100 &&
+             data.personKind is string && data.personKind in ['Depositor', 'Member'] &&
+             data.type is string && data.type in ['জমা', 'খরচ'] &&
+             data.expenseCategory is string && data.expenseCategory.size() <= 100 &&
+             (data.type == 'জমা' || (data.type == 'খরচ' && data.expenseCategory.size() >= 1)) &&
+             data.date is string && data.date.size() >= 1 && data.date.size() <= 20 &&
+             data.amount is number && data.amount > 0 &&
+             data.note is string && data.note.size() <= 300 &&
+             data.initialDepositEntry is bool &&
+             data.createdByName is string && data.createdByName.size() <= 100 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidLoan(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             isValidId(data.personId) &&
+             data.personName is string && data.personName.size() >= 1 && data.personName.size() <= 100 &&
+             data.issueDate is string && data.issueDate.size() >= 1 && data.issueDate.size() <= 20 &&
+             data.principal is number && data.principal > 0 &&
+             data.totalPayable is number && data.totalPayable >= data.principal &&
+             data.status is string && data.status in ['Ongoing', 'Paid'] &&
+             data.createdByName is string && data.createdByName.size() <= 100 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidInstallment(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             isValidId(data.loanId) &&
+             isValidId(data.personId) &&
+             data.personName is string && data.personName.size() >= 1 && data.personName.size() <= 100 &&
+             data.date is string && data.date.size() >= 1 && data.date.size() <= 20 &&
+             data.amount is number && data.amount > 0 &&
+             data.createdByName is string && data.createdByName.size() <= 100 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'societyName', 'activeRole', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'email', 'societyName', 'activeRole', 'societyAddress', 'societyPhone', 'defaultLoanProfitPercent', 'activeOperatorId', 'activeOperatorName', 'createdAt', 'updatedAt']) &&
+                       isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'societyName', 'activeRole', 'societyAddress', 'societyPhone', 'defaultLoanProfitPercent', 'activeOperatorId', 'activeOperatorName', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /staffUsers/{staffId} {
+        allow get, list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(staffId) &&
+                         incoming().keys().hasAll(['userId', 'fullName', 'identifier', 'phone', 'designation', 'role', 'status', 'notes', 'createdByName', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'fullName', 'identifier', 'phone', 'designation', 'role', 'status', 'notes', 'createdByName', 'createdAt', 'updatedAt']) &&
+                         isValidStaffUser(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(staffId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidStaffUser(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'identifier', 'phone', 'designation', 'role', 'status', 'notes', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(staffId);
+      }
+
+      match /members/{memberId} {
+        allow get, list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(memberId) &&
+                         incoming().keys().hasAll(['userId', 'name', 'phone', 'joinDate', 'address', 'admissionFee', 'status', 'createdByName', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'name', 'phone', 'joinDate', 'address', 'admissionFee', 'status', 'createdByName', 'createdAt', 'updatedAt']) &&
+                         isValidMember(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(memberId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidMember(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'phone', 'joinDate', 'address', 'admissionFee', 'status', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(memberId);
+      }
+
+      match /depositors/{depositorId} {
+        allow get, list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(depositorId) &&
+                         incoming().keys().hasAll(['userId', 'name', 'managementRole', 'phone', 'startDate', 'address', 'initialDeposit', 'status', 'createdByName', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'name', 'managementRole', 'phone', 'startDate', 'address', 'initialDeposit', 'status', 'createdByName', 'createdAt', 'updatedAt']) &&
+                         isValidDepositor(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(depositorId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().initialDeposit == existing().initialDeposit &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidDepositor(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'managementRole', 'phone', 'startDate', 'address', 'status', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(depositorId);
+      }
+
+      match /transactions/{transactionId} {
+        allow get, list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(transactionId) &&
+                         incoming().keys().hasAll(['userId', 'personId', 'personName', 'personKind', 'type', 'expenseCategory', 'date', 'amount', 'note', 'initialDepositEntry', 'createdByName', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'personId', 'personName', 'personKind', 'type', 'expenseCategory', 'date', 'amount', 'note', 'initialDepositEntry', 'createdByName', 'createdAt', 'updatedAt']) &&
+                         isValidTransaction(incoming(), userId) &&
+                         (
+                           (incoming().personKind == 'Depositor' && existsAfter(/databases/$(database)/documents/users/$(userId)/depositors/$(incoming().personId))) ||
+                           (incoming().personKind == 'Member' && existsAfter(/databases/$(database)/documents/users/$(userId)/members/$(incoming().personId)))
+                         );
+
+        allow update: if isOwner(userId) &&
+                         isValidId(transactionId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().initialDepositEntry == existing().initialDepositEntry &&
+                         isValidTransaction(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['personId', 'personName', 'personKind', 'type', 'expenseCategory', 'date', 'amount', 'note', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(transactionId);
+      }
+
+      match /loans/{loanId} {
+        allow get, list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(loanId) &&
+                         incoming().keys().hasAll(['userId', 'personId', 'personName', 'issueDate', 'principal', 'totalPayable', 'status', 'createdByName', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'personId', 'personName', 'issueDate', 'principal', 'totalPayable', 'status', 'createdByName', 'createdAt', 'updatedAt']) &&
+                         isValidLoan(incoming(), userId) &&
+                         existsAfter(/databases/$(database)/documents/users/$(userId)/members/$(incoming().personId));
+
+        allow update: if isOwner(userId) &&
+                         isValidId(loanId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().personId == existing().personId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidLoan(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['status', 'personName', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(loanId);
+      }
+
+      match /installments/{installmentId} {
+        allow get, list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(installmentId) &&
+                         incoming().keys().hasAll(['userId', 'loanId', 'personId', 'personName', 'date', 'amount', 'createdByName', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'loanId', 'personId', 'personName', 'date', 'amount', 'createdByName', 'createdAt', 'updatedAt']) &&
+                         isValidInstallment(incoming(), userId) &&
+                         existsAfter(/databases/$(database)/documents/users/$(userId)/loans/$(incoming().loanId));
+
+        allow update: if false;
+
+        allow delete: if isOwner(userId) && isValidId(installmentId);
+      }
+    }
+  }
+}
